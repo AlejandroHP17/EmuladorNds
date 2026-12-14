@@ -127,6 +127,58 @@ class EmuladorStartViewModelTest {
     }
 
     @Test
+    fun threeControls_heldTogether() {
+        val cores = mutableListOf<FakeCore>()
+        val viewModel = EmuladorStartViewModel(
+            startCore = { FakeCore().also(cores::add) },
+            autoAdvance = false,
+        )
+
+        viewModel.onFileChosen("juego.nds") { "/tmp/juego.nds" }
+        viewModel.onControlChanged(NdsButton.A, true)
+        viewModel.onControlChanged(NdsButton.B, true)
+        viewModel.onControlChanged(NdsButton.X, true)
+
+        assertEquals(setOf(NdsButton.A, NdsButton.B, NdsButton.X), cores.single().held)
+    }
+
+    @Test
+    fun releasingOneOfThree_keepsOtherTwo() {
+        val cores = mutableListOf<FakeCore>()
+        val viewModel = EmuladorStartViewModel(
+            startCore = { FakeCore().also(cores::add) },
+            autoAdvance = false,
+        )
+
+        viewModel.onFileChosen("juego.nds") { "/tmp/juego.nds" }
+        viewModel.onControlChanged(NdsButton.L, true)
+        viewModel.onControlChanged(NdsButton.R, true)
+        viewModel.onControlChanged(NdsButton.START, true)
+        viewModel.onControlChanged(NdsButton.R, false)
+
+        assertEquals(setOf(NdsButton.L, NdsButton.START), cores.single().held)
+    }
+
+    @Test
+    fun releasingAllControls_clearsCore() {
+        val cores = mutableListOf<FakeCore>()
+        val viewModel = EmuladorStartViewModel(
+            startCore = { FakeCore().also(cores::add) },
+            autoAdvance = false,
+        )
+
+        viewModel.onFileChosen("juego.nds") { "/tmp/juego.nds" }
+        viewModel.onControlChanged(NdsButton.UP, true)
+        viewModel.onControlChanged(NdsButton.DOWN, true)
+        viewModel.onControlChanged(NdsButton.A, true)
+        viewModel.onControlChanged(NdsButton.UP, false)
+        viewModel.onControlChanged(NdsButton.DOWN, false)
+        viewModel.onControlChanged(NdsButton.A, false)
+
+        assertTrue(cores.single().held.isEmpty())
+    }
+
+    @Test
     fun menu_startsClosed_togglesAndResetsOnNewRom() {
         val viewModel = EmuladorStartViewModel(
             startCore = { FakeCore() },
