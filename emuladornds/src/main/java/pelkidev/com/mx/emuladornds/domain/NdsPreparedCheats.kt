@@ -43,8 +43,7 @@ fun preparedCheatsForNds(fileName: String): List<PreparedCheat> {
                     0xD2000000, 0x00000000,
                 ),
             ),
-            experienceCheat("exp-x2", "Experiencia ×2", 2),
-            experienceCheat("exp-x4", "Experiencia ×4", 4),
+            experienceCheat("exp-x8", "Experiencia ×8", 8),
         )
         else -> emptyList()
     }

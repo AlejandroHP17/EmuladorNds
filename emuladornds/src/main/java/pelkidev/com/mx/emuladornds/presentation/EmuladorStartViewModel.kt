@@ -173,7 +173,7 @@ class EmuladorStartViewModel(
 
     private fun exclusiveWith(currentId: String, activatedId: String): Boolean {
         if (currentId == activatedId) return false
-        val experience = setOf("exp-x2", "exp-x4")
+        val experience = setOf("exp-x8")
         return currentId in experience && activatedId in experience
     }
 
