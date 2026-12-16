@@ -802,16 +802,16 @@ class EmuladorStartViewModelTest {
         viewModel.onFileChosen("Pokemon HeartGold.nds") { "/tmp/hg.nds" }
 
         val items = viewModel.uiState.value.cheatMenuItems
-        assertEquals(2, items.size)
+        assertEquals(3, items.size)
         assertTrue(items.none { it.active })
-        assertEquals(listOf("shiny-wild", "trade-evolve"), items.map { it.id })
+        assertEquals(listOf("shiny-wild", "trade-evolve", "exp-x2"), items.map { it.id })
         assertEquals("Salvajes variocolor", items.first { it.id == "shiny-wild" }.label)
         assertEquals("Evolución sin intercambio", items.first { it.id == "trade-evolve" }.label)
+        assertEquals("Experiencia ×2", items.first { it.id == "exp-x2" }.label)
         assertTrue(
             items.none {
                 it.id in listOf(
                     "max-money",
-                    "exp-x2",
                     "exp-x4",
                     "infinite-rare-candy",
                     "exp-x10",
@@ -847,7 +847,6 @@ class EmuladorStartViewModelTest {
         viewModel.onFileChosen("Pokemon HeartGold.nds") { "/tmp/hg.nds" }
 
         viewModel.onCheatActivated("max-money")
-        viewModel.onCheatActivated("exp-x2")
         viewModel.onCheatActivated("exp-x4")
         viewModel.onCheatActivated("infinite-rare-candy")
         viewModel.onCheatActivated("exp-x10")
@@ -855,13 +854,12 @@ class EmuladorStartViewModelTest {
         viewModel.onCheatActivated("wild-arceus")
 
         val items = viewModel.uiState.value.cheatMenuItems
-        assertEquals(2, items.size)
-        assertEquals(listOf("shiny-wild", "trade-evolve"), items.map { it.id })
+        assertEquals(3, items.size)
+        assertEquals(listOf("shiny-wild", "trade-evolve", "exp-x2"), items.map { it.id })
         assertTrue(
             items.none {
                 it.id in listOf(
                     "max-money",
-                    "exp-x2",
                     "exp-x4",
                     "infinite-rare-candy",
                     "exp-x10",
@@ -933,7 +931,7 @@ class EmuladorStartViewModelTest {
         viewModel.onCheatActivated("shiny-wild")
 
         val items = viewModel.uiState.value.cheatMenuItems
-        assertEquals(2, items.size)
+        assertEquals(3, items.size)
         assertEquals(1, items.count { it.active })
     }
 
@@ -947,8 +945,9 @@ class EmuladorStartViewModelTest {
         viewModel.onFileChosen("Pokemon SoulSilver.nds") { "/tmp/ss.nds" }
 
         val items = viewModel.uiState.value.cheatMenuItems
-        assertEquals(listOf("shiny-wild", "trade-evolve"), items.map { it.id })
+        assertEquals(listOf("shiny-wild", "trade-evolve", "exp-x2"), items.map { it.id })
         assertEquals("Evolución sin intercambio", items.first { it.id == "trade-evolve" }.label)
+        assertEquals("Experiencia ×2", items.first { it.id == "exp-x2" }.label)
         assertTrue(items.none { it.active })
     }
 
@@ -977,6 +976,42 @@ class EmuladorStartViewModelTest {
             ),
             sent,
         )
+    }
+
+    @Test
+    fun activatingExperienceX2_sendsCode_andDeactivateClearsIt() {
+        val cores = mutableListOf<FakeCore>()
+        val viewModel = EmuladorStartViewModel(
+            startCore = { FakeCore().also(cores::add) },
+            autoAdvance = false,
+        )
+        viewModel.onFileChosen("Pokemon HeartGold.nds") { "/tmp/hg.nds" }
+
+        viewModel.onCheatActivated("exp-x2")
+
+        assertTrue(viewModel.uiState.value.cheatMenuItems.single { it.id == "exp-x2" }.active)
+        assertArrayEquals(
+            intArrayOf(
+                0xA4000130.toInt(), 0xFEFF0000.toInt(),
+                0x1206FADA.toInt(), 0x00000068,
+                0x1206FB2E.toInt(), 0x0000E03C,
+                0x0206FB30.toInt(), 0x07808960,
+                0x1206FB44.toInt(), 0x00000F85,
+                0xD2000000.toInt(), 0x00000000,
+                0x94000130.toInt(), 0xFEFF0000.toInt(),
+                0x1206FADA.toInt(), 0x0000006C,
+                0x1206FB2E.toInt(), 0x00002002,
+                0x0206FB30.toInt(), 0xE03A4345.toInt(),
+                0x1206FB44.toInt(), 0x00008965,
+                0xD2000000.toInt(), 0x00000000,
+            ),
+            cores.single().activeCheats.single(),
+        )
+
+        viewModel.onCheatDeactivated("exp-x2")
+
+        assertFalse(viewModel.uiState.value.cheatMenuItems.single { it.id == "exp-x2" }.active)
+        assertTrue(cores.single().activeCheats.isEmpty())
     }
 
     @Test

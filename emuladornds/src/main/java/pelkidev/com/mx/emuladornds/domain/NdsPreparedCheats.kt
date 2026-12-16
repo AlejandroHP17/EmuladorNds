@@ -43,6 +43,24 @@ fun preparedCheatsForNds(fileName: String): List<PreparedCheat> {
                     0xD2000000, 0x00000000,
                 ),
             ),
+            PreparedCheat(
+                id = "exp-x2",
+                displayName = "Experiencia ×2",
+                codeWords = ar(
+                    0xA4000130, 0xFEFF0000,
+                    0x1206FADA, 0x00000068,
+                    0x1206FB2E, 0x0000E03C,
+                    0x0206FB30, 0x07808960,
+                    0x1206FB44, 0x00000F85,
+                    0xD2000000, 0x00000000,
+                    0x94000130, 0xFEFF0000,
+                    0x1206FADA, 0x0000006C,
+                    0x1206FB2E, 0x00002002,
+                    0x0206FB30, 0xE03A4345,
+                    0x1206FB44, 0x00008965,
+                    0xD2000000, 0x00000000,
+                ),
+            ),
         )
         else -> emptyList()
     }
