@@ -149,7 +149,11 @@ class EmuladorStartViewModel(
         if (items.any { it.id == cheatId && it.active }) return
         if (findPreparedCheat(fileName, cheatId) == null) return
         val updated = items.map { item ->
-            if (item.id == cheatId) item.copy(active = true) else item
+            when {
+                item.id == cheatId -> item.copy(active = true)
+                exclusiveWith(item.id, cheatId) -> item.copy(active = false)
+                else -> item
+            }
         }
         _uiState.update { it.copy(cheatMenuItems = updated) }
         pushActiveCheatsToCore(fileName, updated)
@@ -165,6 +169,12 @@ class EmuladorStartViewModel(
         }
         _uiState.update { it.copy(cheatMenuItems = updated) }
         pushActiveCheatsToCore(fileName, updated)
+    }
+
+    private fun exclusiveWith(currentId: String, activatedId: String): Boolean {
+        if (currentId == activatedId) return false
+        val experience = setOf("exp-x2", "exp-x4")
+        return currentId in experience && activatedId in experience
     }
 
     private fun pushActiveCheatsToCore(fileName: String, items: List<CheatMenuItem>) {
