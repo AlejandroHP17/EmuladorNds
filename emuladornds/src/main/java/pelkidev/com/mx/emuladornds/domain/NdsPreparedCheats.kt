@@ -52,7 +52,7 @@ fun preparedCheatsForNds(fileName: String): List<PreparedCheat> {
 fun findPreparedCheat(fileName: String, cheatId: String): PreparedCheat? =
     preparedCheatsForNds(fileName).find { it.id == cheatId }
 
-/** Experiencia USA: mantener R al cerrar el combate. Solo uno de ×2 o ×4. */
+/** Experiencia USA: mantener R al cerrar el combate. */
 private fun experienceCheat(id: String, displayName: String, multiplier: Int): PreparedCheat {
     return PreparedCheat(
         id = id,
