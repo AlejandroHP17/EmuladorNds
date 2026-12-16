@@ -802,10 +802,11 @@ class EmuladorStartViewModelTest {
         viewModel.onFileChosen("Pokemon HeartGold.nds") { "/tmp/hg.nds" }
 
         val items = viewModel.uiState.value.cheatMenuItems
-        assertEquals(1, items.size)
+        assertEquals(2, items.size)
         assertTrue(items.none { it.active })
-        assertEquals(listOf("shiny-wild"), items.map { it.id })
-        assertEquals("Salvajes variocolor", items.single().label)
+        assertEquals(listOf("shiny-wild", "trade-evolve"), items.map { it.id })
+        assertEquals("Salvajes variocolor", items.first { it.id == "shiny-wild" }.label)
+        assertEquals("Evolución sin intercambio", items.first { it.id == "trade-evolve" }.label)
         assertTrue(
             items.none {
                 it.id in listOf(
@@ -854,8 +855,8 @@ class EmuladorStartViewModelTest {
         viewModel.onCheatActivated("wild-arceus")
 
         val items = viewModel.uiState.value.cheatMenuItems
-        assertEquals(1, items.size)
-        assertEquals("shiny-wild", items.single().id)
+        assertEquals(2, items.size)
+        assertEquals(listOf("shiny-wild", "trade-evolve"), items.map { it.id })
         assertTrue(
             items.none {
                 it.id in listOf(
@@ -932,8 +933,50 @@ class EmuladorStartViewModelTest {
         viewModel.onCheatActivated("shiny-wild")
 
         val items = viewModel.uiState.value.cheatMenuItems
-        assertEquals(1, items.size)
+        assertEquals(2, items.size)
         assertEquals(1, items.count { it.active })
+    }
+
+    @Test
+    fun soulSilver_listsTradeEvolutionInactive() {
+        val viewModel = EmuladorStartViewModel(
+            startCore = { FakeCore() },
+            autoAdvance = false,
+        )
+
+        viewModel.onFileChosen("Pokemon SoulSilver.nds") { "/tmp/ss.nds" }
+
+        val items = viewModel.uiState.value.cheatMenuItems
+        assertEquals(listOf("shiny-wild", "trade-evolve"), items.map { it.id })
+        assertEquals("Evolución sin intercambio", items.first { it.id == "trade-evolve" }.label)
+        assertTrue(items.none { it.active })
+    }
+
+    @Test
+    fun activatingTradeEvolution_sendsCodeToCore() {
+        val cores = mutableListOf<FakeCore>()
+        val viewModel = EmuladorStartViewModel(
+            startCore = { FakeCore().also(cores::add) },
+            autoAdvance = false,
+        )
+        viewModel.onFileChosen("Pokemon SoulSilver.nds") { "/tmp/ss.nds" }
+
+        viewModel.onCheatActivated("trade-evolve")
+
+        assertTrue(viewModel.uiState.value.cheatMenuItems.single { it.id == "trade-evolve" }.active)
+        assertFalse(viewModel.uiState.value.cheatMenuItems.single { it.id == "shiny-wild" }.active)
+        val sent = cores.single().activeCheats.single()
+        assertArrayEquals(
+            intArrayOf(
+                0x92070F48.toInt(), 0x0000021C,
+                0x12070F48.toInt(), 0x00000076,
+                0xD2000000.toInt(), 0x00000000,
+                0x92070F4A.toInt(), 0x0000021C,
+                0x12070F4A.toInt(), 0x0000015E,
+                0xD2000000.toInt(), 0x00000000,
+            ),
+            sent,
+        )
     }
 
     @Test

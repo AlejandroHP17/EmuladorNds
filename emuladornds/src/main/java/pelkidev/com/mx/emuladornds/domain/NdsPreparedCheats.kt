@@ -31,6 +31,18 @@ fun preparedCheatsForNds(fileName: String): List<PreparedCheat> {
                     0xD2000000, 0x00000000,
                 ),
             ),
+            PreparedCheat(
+                id = "trade-evolve",
+                displayName = "Evolución sin intercambio",
+                codeWords = ar(
+                    0x92070F48, 0x0000021C,
+                    0x12070F48, 0x00000076,
+                    0xD2000000, 0x00000000,
+                    0x92070F4A, 0x0000021C,
+                    0x12070F4A, 0x0000015E,
+                    0xD2000000, 0x00000000,
+                ),
+            ),
         )
         else -> emptyList()
     }
